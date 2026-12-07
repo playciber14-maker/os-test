@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Какая ОС тебе подходит?</title>
+  <style>
+    /* ---------- Внешний вид (CSS) ---------- */
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f2f4f8;
+      color: #1d2433;
+      display: flex;
+      justify-content: center;
+      padding: 24px 12px;
+    }
+    .card {
+      background: #fff;
+      width: 100%;
+      max-width: 560px;
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    }
+    h1 { font-size: 24px; margin: 0 0 8px; text-align: center; }
+    h2 { font-size: 20px; margin: 16px 0 12px; }
+    p  { line-height: 1.5; }
+    .hint { color: #5b6477; text-align: center; }
+    .progress { height: 6px; background: #e3e7ef; border-radius: 3px; overflow: hidden; }
+    .progress div { height: 100%; width: 0; background: #2d6cdf; transition: width 0.3s; }
+    .counter { color: #5b6477; font-size: 14px; margin-top: 8px; }
+    button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 13px 16px;
+      font-size: 16px;
+      text-align: left;
+      background: #fff;
+      color: inherit;
+      border: 2px solid #d5dbe8;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:hover, button:focus-visible { border-color: #2d6cdf; background: #f0f5ff; outline: none; }
+    button.main { background: #2d6cdf; color: #fff; border-color: #2d6cdf; text-align: center; }
+    button.main:hover { background: #2358b8; }
+    .winner { font-size: 28px; text-align: center; margin: 8px 0; color: #2d6cdf; }
+    .bar-row { margin: 10px 0; font-size: 15px; }
+    .bar { height: 10px; background: #e3e7ef; border-radius: 5px; margin-top: 4px; overflow: hidden; }
+    .bar div { height: 100%; background: #2d6cdf; }
+    ul { padding-left: 20px; line-height: 1.5; }
+    .note { font-size: 13px; color: #5b6477; border-top: 1px solid #e3e7ef; padding-top: 12px; margin-top: 18px; }
+    .feedback {
+      display: block; margin: 16px 0 8px; padding: 13px 16px; text-align: center;
+      border: 2px solid #2d6cdf; border-radius: 10px; color: #2d6cdf; text-decoration: none;
+    }
+    .feedback:hover, .feedback:focus-visible { background: #f0f5ff; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <!-- Стартовый экран -->
+    <section id="start">
+      <h1>Какая ОС тебе подходит?</h1>
+      <p class="hint">Шесть вопросов о твоих задачах и компьютере. В конце тест подскажет, с какой системой – Windows, Linux или macOS – начинать программировать.</p>
+      <button class="main" id="startBtn">Начать тест</button>
+    </section>
+
+    <!-- Экран с вопросом -->
+    <section id="quiz" class="hidden">
+      <div class="progress"><div id="progressBar"></div></div>
+      <div class="counter" id="counter"></div>
+      <h2 id="question"></h2>
+      <div id="answers"></div>
+    </section>
+
+    <!-- Экран с результатом -->
+    <section id="result" class="hidden">
+      <p class="hint">Тебе лучше всего подходит</p>
+      <div class="winner" id="winner"></div>
+      <p id="summary"></p>
+      <h2>Почему так</h2>
+      <ul id="reasons"></ul>
+      <h2>Баллы систем</h2>
+      <div id="scoresBox"></div>
+      <!-- Ссылка на анонимную форму отзыва (нужен интернет) -->
+      <a class="feedback" href="https://docs.google.com/forms/d/e/1FAIpQLSfN7Y37-ZK6dbqDmH7IwqZ9uzRBhzV7N8Nm3BpjqJ1kHukt5w/viewform" target="_blank" rel="noopener">Оставить отзыв</a>
+      <button class="main" id="restartBtn">Пройти заново</button>
+      <p class="note">Тест – учебный и подсказывает направление выбора. Универсально лучшей системы не существует: окончательное решение зависит от твоих задач, компьютера и бюджета.</p>
+    </section>
+  </main>
+
+  <script>
+    /* ---------- Данные теста ----------
+       У каждого варианта ответа есть баллы для трёх систем (w, l, m)
+       и пояснение why, которое попадёт в результат, если ответ помог победителю. */
+    var SYSTEMS = { w: "Windows", l: "Linux (Ubuntu)", m: "macOS" };
+
+    var QUESTIONS = [
+      {
+        text: "Что тебе интереснее всего программировать?",
+        options: [
+          { label: "Сайты и веб-приложения", w: 1, l: 1, m: 1,
+            why: "Для веб-разработки подходят все три системы: Visual Studio Code работает на каждой из них." },
+          { label: "Игры", w: 3, l: 1, m: 0,
+            why: "Ты выбрал(а) игры, а игровое направление в тесте считается сильной стороной Windows (в сравнении п. 2.1 это отдельно не проверялось)." },
+          { label: "Python и анализ данных", w: 1, l: 2, m: 2,
+            why: "Для Python удобна среда с командной строкой в стиле Unix, которая есть в Linux и macOS." },
+          { label: "Мобильные приложения", w: 1, l: 1, m: 3,
+            why: "Среда разработки Xcode для приложений Apple устанавливается на macOS." },
+          { label: "Системное программирование, «железо»", w: 1, l: 3, m: 1,
+            why: "Системное программирование тесно связано с командной строкой, а богатый набор её инструментов унаследован Linux от Unix." },
+          { label: "Пока не знаю", w: 2, l: 1, m: 1,
+            why: "Пока направление не выбрано, универсальнее начинать с самой привычной системы." }
+        ]
+      },
+      {
+        text: "Какой у тебя компьютер?",
+        options: [
+          { label: "Старый или слабый", w: 1, l: 2, m: 0,
+            why: "На старом компьютере системные требования важны: macOS работает только на списке поддерживаемых моделей Mac, а Windows 11 требует TPM 2.0." },
+          { label: "Обычный, купленный несколько лет назад", w: 2, l: 2, m: 1,
+            why: "Обычный компьютер подходит и для Windows, и для Linux." },
+          { label: "Новый и мощный", w: 2, l: 2, m: 2,
+            why: "Мощный компьютер справится с любой из систем." },
+          { label: "Компьютера пока нет, буду выбирать", w: 1, l: 1, m: 2,
+            why: "При покупке нового компьютера можно выбирать любую систему, в том числе macOS, которая поставляется с компьютерами Apple." }
+        ]
+      },
+      {
+        text: "Сколько ты готов(а) потратить на компьютер?",
+        options: [
+          { label: "До 40 тыс. ₽", w: 2, l: 3, m: 0,
+            why: "При небольшом бюджете выигрывает Linux: Ubuntu можно установить бесплатно." },
+          { label: "40–80 тыс. ₽", w: 3, l: 2, m: 0,
+            why: "В бюджете 40–80 тыс. ₽ удобнее всего компьютер с Windows или Linux." },
+          { label: "80–150 тыс. ₽", w: 2, l: 2, m: 2,
+            why: "Бюджета 80–150 тыс. ₽ хватает на компьютер с любой системой." },
+          { label: "Больше 150 тыс. ₽", w: 2, l: 1, m: 3,
+            why: "Большой бюджет позволяет купить компьютер Apple, в комплекте с которым идёт macOS." }
+        ]
+      },
+      {
+        text: "Как ты относишься к командной строке?",
+        options: [
+          { label: "Нравится, хочу с ней работать", w: 1, l: 3, m: 2,
+            why: "Командная строка в Linux и macOS основана на Unix, а на Windows для неё нужна подсистема WSL." },
+          { label: "Нужна иногда", w: 2, l: 2, m: 2,
+            why: "Если командная строка нужна только иногда, подойдёт любая система." },
+          { label: "Лучше обойтись без неё", w: 3, l: 0, m: 1,
+            why: "Ты хочешь работать без командной строки, а в Windows для обычных задач хватает графического интерфейса." }
+        ]
+      },
+      {
+        text: "Какой у тебя опыт в программировании?",
+        options: [
+          { label: "Пока нет опыта", w: 2, l: 1, m: 1,
+            why: "Новичку проще начать с привычной системы и не тратить силы на смену среды." },
+          { label: "Меньше года", w: 2, l: 2, m: 1,
+            why: "С небольшим опытом можно пробовать и Windows, и Linux." },
+          { label: "Больше года", w: 1, l: 3, m: 2,
+            why: "С опытом проще освоить Linux или macOS и использовать их инструменты командной строки." }
+        ]
+      },
+      {
+        text: "Хочешь ли ты играть на этом же компьютере?",
+        options: [
+          { label: "Да, это важно", w: 3, l: 0, m: 0,
+            why: "Ты хочешь играть на том же компьютере, а Windows в тесте считается основной игровой системой (в сравнении п. 2.1 это отдельно не проверялось)." },
+          { label: "Иногда", w: 2, l: 1, m: 1,
+            why: "Редкие игры не мешают выбрать любую систему." },
+          { label: "Нет, компьютер нужен для учёбы и работы", w: 0, l: 2, m: 2,
+            why: "Игры для тебя не важны, поэтому можно выбирать систему, исходя только из задач программирования." }
+        ]
+      }
+    ];
+
+    /* ---------- Логика ---------- */
+    var current = 0;      // номер текущего вопроса
+    var chosen = [];      // выбранные варианты ответов
+
+    // Считает баллы и возвращает отсортированный список систем и причины для победителя
+    function calculate(answers) {
+      var scores = { w: 0, l: 0, m: 0 };
+      answers.forEach(function (option) {
+        scores.w += option.w;
+        scores.l += option.l;
+        scores.m += option.m;
+      });
+      var order = ["w", "l", "m"].sort(function (a, b) { return scores[b] - scores[a]; });
+      var winner = order[0];
+      var reasons = answers
+        .filter(function (option) {
+          // ответ считается причиной, если победитель получил за него максимум баллов
+          return option[winner] > 0 && option[winner] >= Math.max(option.w, option.l, option.m);
+        })
+        .map(function (option) { return option.why; });
+      return { scores: scores, order: order, winner: winner, reasons: reasons,
+               tie: scores[order[0]] === scores[order[1]] };
+    }
+
+    function show(id) {
+      ["start", "quiz", "result"].forEach(function (name) {
+        document.getElementById(name).classList.toggle("hidden", name !== id);
+      });
+    }
+
+    function showQuestion() {
+      var q = QUESTIONS[current];
+      document.getElementById("counter").textContent = "Вопрос " + (current + 1) + " из " + QUESTIONS.length;
+      document.getElementById("progressBar").style.width = (current / QUESTIONS.length * 100) + "%";
+      document.getElementById("question").textContent = q.text;
+      var box = document.getElementById("answers");
+      box.innerHTML = "";
+      q.options.forEach(function (option) {
+        var btn = document.createElement("button");
+        btn.textContent = option.label;
+        btn.addEventListener("click", function () { answer(option); });
+        box.appendChild(btn);
+      });
+    }
+
+    function answer(option) {
+      chosen.push(option);
+      current++;
+      if (current < QUESTIONS.length) { showQuestion(); } else { showResult(); }
+    }
+
+    function showResult() {
+      var r = calculate(chosen);
+      var maxScore = r.scores[r.order[0]] || 1;
+      document.getElementById("winner").textContent = SYSTEMS[r.winner];
+      document.getElementById("summary").textContent = r.tie
+        ? "Две системы набрали одинаково: " + SYSTEMS[r.order[0]] + " и " + SYSTEMS[r.order[1]] + ". Подойдёт любая из них."
+        : "Второй по подходящести вариант – " + SYSTEMS[r.order[1]] + ".";
+
+      var list = document.getElementById("reasons");
+      list.innerHTML = "";
+      r.reasons.slice(0, 4).forEach(function (text) {
+        var li = document.createElement("li");
+        li.textContent = text;
+        list.appendChild(li);
+      });
+
+      var box = document.getElementById("scoresBox");
+      box.innerHTML = "";
+      r.order.forEach(function (key) {
+        var row = document.createElement("div");
+        row.className = "bar-row";
+        row.innerHTML = SYSTEMS[key] + ": <b>" + r.scores[key] + "</b>" +
+          '<div class="bar"><div style="width:' + (r.scores[key] / maxScore * 100) + '%"></div></div>';
+        box.appendChild(row);
+      });
+      show("result");
+    }
+
+    function restart() {
+      current = 0;
+      chosen = [];
+      show("quiz");
+      showQuestion();
+    }
+
+    document.getElementById("startBtn").addEventListener("click", restart);
+    document.getElementById("restartBtn").addEventListener("click", restart);
+  </script>
+</body>
+</html>
